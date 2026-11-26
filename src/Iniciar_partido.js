@@ -30,6 +30,7 @@ const componenteTablero = () => ({
   minutos: 12,
   minutosIniciales: 12,
   segundos: 0,
+  segundosIniciales: 0,
   reloj: null,
   editando: false,
 
@@ -255,8 +256,20 @@ const componenteTablero = () => ({
   },
 
   guardarTiempoReloj() {
-    this.minutos = Math.max(1, this.minutosIniciales || 1);
-    this.segundos = 0;
+    const mins = Math.max(0, Number(this.minutosIniciales) || 0);
+    const segs = Math.min(59, Math.max(0, Number(this.segundosIniciales) || 0));
+
+    if( mins === 0 && segs === 0){
+      this.minutos = 1;
+      this.minutosIniciales = 1;
+      this.segundos = 0;
+      this.segundosIniciales = 0;
+    }else {
+      this.minutos = mins;
+      this.minutosIniciales = mins;
+      this.segundos = segs;
+      this.segundosIniciales = segs;
+    }
 
     this.posesionCorta = Math.max(1, this.posesionCorta || 14);
     this.posesionLarga = Math.max(1, this.posesionLarga || 24);
@@ -268,13 +281,9 @@ const componenteTablero = () => ({
     clearInterval(this.reloj);
     this.reloj = null;
     this.pausarPosesion();
-    this.minutos = this.minutosIniciales;
-    this.segundos = 0;
+    this.minutos = Number(this.minutosIniciales || 0);
+    this.segundos = Number(this.segundosIniciales || 0);
     this.posesion = this.posesionLarga;
-  },
-
-  cambiarPeriodo() {
-    this.periodo = this.periodo < 4 ? this.periodo + 1 : 1;
   },
 
   terminarPartido() {
