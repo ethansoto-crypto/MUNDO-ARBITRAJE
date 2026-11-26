@@ -13,6 +13,8 @@ const componenteTablero = () => ({
   jugadorSeleccionado: null,
   menuOtrasFaltas: false,
   menuTirosLibres: false,
+  prorrogaEvaluada: false,
+  avisoProrroga: '',
 
   faltasLocal: 0,
   faltasVisita: 0,
@@ -179,11 +181,38 @@ const componenteTablero = () => ({
           clearInterval(this.reloj);
           this.reloj = null;
           this.pausarPosesion();
+          this.verificarFinPeriodo();
         }
+
       }, 1000);
     }
   },
  
+  verificarFinPeriodo() {
+    if (this.prorrogaEvaluada) return;
+
+    
+    if (this.periodo === 4) {
+      this.prorrogaEvaluada = true;
+
+      if (this.puntosLocal === this.puntosVisita) {
+        this.periodo = 5;
+        this.minutos = this.minutosIniciales || 5;
+        this.segundos = 0;
+        this.posesion = this.posesionLarga;
+        this.avisoProrroga = 'Empate al final del 4° periodo: ¡Se van a prórroga (Periodo 5)!';
+      } else {
+        this.avisoProrroga = '';
+      }
+    }
+  },
+
+  cambiarPeriodo() {
+    this.prorrogaEvaluada = false;
+    this.avisoProrroga = '';
+    this.periodo = this.periodo < 5 ? this.periodo + 1 : 1;
+  },
+
   iniciarPosesion() {
     if (this.relojPosesion || this.posesion <= 0) return;
 

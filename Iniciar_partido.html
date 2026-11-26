@@ -232,7 +232,10 @@
                 </span>
                 <span x-show="!jugadorSeleccionado">Selecciona un jugador de los costados</span>
             </p>
-            
+            <p x-show="avisoProrroga" x-transition
+            class="text-xs sm:text-sm font-extrabold text-amber-400 bg-amber-950/60 border border-amber-500/50 px-3 py-1 rounded-lg text-center">
+                <span x-text="avisoProrroga"></span>
+            </p>
                 <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
                     
                     <div class="flex flex-col items-center">
