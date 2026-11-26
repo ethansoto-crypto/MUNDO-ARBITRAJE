@@ -137,9 +137,55 @@
                     <button type="button" @click="jugadorSeleccionado = null" class="text-zinc-400 hover:text-white font-bold text-sm px-1.5 cursor-pointer">✕</button>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" @click="sumarPuntosJugador(1)"
-                            class="bg-zinc-100 hover:bg-white text-black font-extrabold py-2.5 px-2 rounded-lg text-xs sm:text-sm cursor-pointer active:scale-95 transition shadow">
+                        <div x-show="menuTirosLibres" x-transition class="bg-zinc-950 border border-zinc-700 rounded-lg p-2 space-y-1.5">
+
+                        <div class="flex items-center justify-between bg-white text-black px-2.5 py-1.5 rounded">
+                            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide">CONVIERTE EL PRIMERO:1</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" @click="registrarTiroLibre(1, true)" title="Acertó tiro libre 1"
+                                        class="w-7 h-7 bg-lime-400 hover:bg-lime-300 text-black font-black text-base rounded flex items-center justify-center cursor-pointer active:scale-95">
+                                    ✓
+                                </button>
+                                <button type="button" @click="registrarTiroLibre(1, false)" title="Falló tiro libre 1"
+                                        class="w-7 h-7 bg-red-500 hover:bg-red-400 text-black font-black text-base rounded flex items-center justify-center cursor-pointer active:scale-95">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-white text-black px-2.5 py-1.5 rounded">
+                            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide">CONVIERTE EL SEGUNDO:2</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" @click="registrarTiroLibre(2, true)" title="Acertó tiro libre 2"
+                                        class="w-7 h-7 bg-lime-400 hover:bg-lime-300 text-black font-black text-base rounded flex items-center justify-center cursor-pointer active:scale-95">
+                                    ✓
+                                </button>
+                                <button type="button" @click="registrarTiroLibre(2, false)" title="Falló tiro libre 2"
+                                        class="w-7 h-7 bg-red-500 hover:bg-red-400 text-black font-black text-base rounded flex items-center justify-center cursor-pointer active:scale-95">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-white text-black px-2.5 py-1.5 rounded">
+                            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide">CONVIERTE EL TERCERO:3</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" @click="registrarTiroLibre(3, true)" title="Acertó tiro libre 3"
+                                        class="w-7 h-7 bg-lime-400 hover:bg-lime-300 text-black font-black text-base rounded flex items-center justify-center cursor-pointer active:scale-95">
+                                    ✓
+                                </button>
+                                <button type="button" @click="registrarTiroLibre(3, false)" title="Falló tiro libre 3"
+                                        class="w-7 h-7 bg-red-500 hover:bg-red-400 text-black font-black text-base rounded flex items-center justify-center cursor-pointer active:scale-95">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                    <button type="button" @click="menuTirosLibres = !menuTirosLibres"
+                           :class="menuTirosLibres ? 'bg-amber-500 text-black' : 'bg-zinc-100 hover:bg-white text-black'"
+                            class="font-extrabold py-2.5 px-2 rounded-lg text-xs sm:text-sm cursor-pointer active:scale-95 transition shadow">
                         Tiros libres
                     </button>
                     <button type="button" @click="sumarPuntosJugador(2)"

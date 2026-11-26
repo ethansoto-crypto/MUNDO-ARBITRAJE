@@ -12,6 +12,7 @@ const componenteTablero = () => ({
   titularesVisita: [],
   jugadorSeleccionado: null,
   menuOtrasFaltas: false,
+  menuTirosLibres: false,
 
   faltasLocal: 0,
   faltasVisita: 0,
@@ -89,6 +90,7 @@ const componenteTablero = () => ({
 
   seleccionarJugador(jugador, bando) {
     this.menuOtrasFaltas = false;
+    this.menuTirosLibres = false;
     if (this.jugadorSeleccionado?.id === jugador.id) {
       this.jugadorSeleccionado = null;
     } else {
@@ -114,6 +116,29 @@ const componenteTablero = () => ({
     
     this.jugadorSeleccionado = null;
     this.menuOtrasFaltas = false;
+  },
+
+  registrarTiroLibre(numeroTiro, acerto) {
+    if (!this.jugadorSeleccionado) return;
+
+    const { id, bando } = this.jugadorSeleccionado;
+
+    if (acerto) {
+      if (bando === 'local') {
+        this.puntosLocal += 1;
+        const jug = this.titularesLocal.find((j) => j.id === id);
+        if (jug) jug.puntos = (jug.puntos || 0) + 1;
+      } else {
+        this.puntosVisita += 1;
+        const jug = this.titularesVisita.find((j) => j.id === id);
+        if (jug) jug.puntos = (jug.puntos || 0) + 1;
+      }
+    }
+
+    console.log(
+      `Tiro libre #${numeroTiro} (${bando}):`,
+      acerto ? 'Acertado (+1)' : 'Fallado'
+    );
   },
 
   sumarFaltaJugador(tipo = 'Personal') {

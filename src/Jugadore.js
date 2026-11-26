@@ -16,6 +16,19 @@ const componentePlanilla = () => ({
     await this.cargarDatos();
   },
 
+  aplicarEquiposDesdeURL() {
+    const params = new URLSearchParams(window.location.search);
+    const localParam = params.get('local');
+    const visitaParam = params.get('visita');
+
+    if (localParam) {
+      this.local.nombre = localParam;
+    }
+    if (visitaParam) {
+      this.visita.nombre = visitaParam;
+    }
+  },
+
   async cargarDatos(forzarError = false) {
     this.cargando = true;
     this.error = '';
@@ -28,6 +41,7 @@ const componentePlanilla = () => ({
       }
       this.local = res.data.local;
       this.visita = res.data.visita;
+      this.aplicarEquiposDesdeURL();
     } catch (err) {
       this.error = 'Error inesperado al cargar los datos.';
       console.error(err);
