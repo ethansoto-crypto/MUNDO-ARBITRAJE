@@ -8,8 +8,9 @@
     <script type="module" src="./src/Iniciar_partido.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-black min-h-screen flex items-center justify-center p-2 sm:p-4 text-white"
-    x-data="tableroPartido">
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 text-white bg-cover bg-center md:bg-fixed bg-no-repeat"
+      style="background-image: linear-gradient(rgba(11, 20, 38, 0.78), rgba(11, 20, 38, 0.88)), url('/MUNDO_ARBITRAL.jpg');"
+x-data="tableroPartido">
 
     <div x-show="cargando" class="text-center">
         <div class="inline-block w-10 h-10 border-4 border-[#e8631c] border-t-transparent rounded-full animate-spin mb-3"></div>
@@ -17,9 +18,9 @@
     </div>
 
     <section x-show="!cargando" x-transition
-      class="w-full max-w-6xl bg-zinc-950 border-4 border-zinc-800 rounded-xl p-3 sm:p-5 shadow-2xl grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
-
-        <div class="col-span-1 lg:col-span-3 order-2 lg:order-1 flex flex-col gap-2 sm:gap-3">
+      class="w-full max-w-6xl bg-zinc-950/70 backdrop-blur-[2px] border-4 border-zinc-800/90 rounded-xl p-3 sm:p-5 shadow-2xl grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+      
+      <div class="col-span-1 lg:col-span-3 order-2 lg:order-1 flex flex-col gap-2 sm:gap-3">
             <div class="bg-zinc-900 border-2 border-zinc-700 rounded-xl p-2.5 sm:p-3 flex flex-col items-center">
                 <p class="text-red-600 text-xs font-black uppercase tracking-wider">Faltas</p>
                 <p x-text="faltasLocal" class="text-amber-500 text-3xl sm:text-4xl font-bold my-1">0</p>
@@ -29,15 +30,19 @@
                 </div>
             </div>
 
-            <div class="bg-zinc-900 border-2 border-[#e8631c] rounded-lg py-1.5 sm:py-2 px-2 text-center shadow">
-                <p x-text="nombreLocal" class="text-[#e8631c] font-extrabold uppercase tracking-wider text-xs sm:text-base truncate">LOCAL</p>
+            <div :style="`border-color: ${colorLocal === '#18181b' ? '#71717a' : colorLocal}; background-color: ${colorLocal === '#ffffff' ? '#ffffff' : 'rgb(24 24 27)'}`"
+               class="border-2 rounded-lg py-1.5 sm:py-2 px-2 text-center shadow transition">
+              <p x-text="nombreLocal"
+                 :style="`color: ${colorLocal === '#ffffff' ? '#09090b' : (colorLocal === '#18181b' ? '#f4f4f5' : colorLocal)}`"
+                 class="font-extrabold uppercase tracking-wider text-xs sm:text-base truncate">LOCAL</p>
             </div>
 
             <div class="grid grid-cols-1 gap-1.5 sm:gap-2 flex-1">
                 <template x-for="jugador in titularesLocal" :key="jugador.id">
                     <button type="button" @click="seleccionarJugador(jugador, 'local')" :title="jugador.nombre"
-                        :class="jugadorSeleccionado?.id === jugador.id ? 'border-amber-500 bg-zinc-800' : 'border-zinc-700 bg-zinc-900'"
-                        class="border-2 hover:border-[#e8631c] rounded-lg py-1.5 sm:p-2 flex items-center justify-center shadow cursor-pointer transition">  
+                        :style="`border-color: ${jugadorSeleccionado?.id === jugador.id ? '#f59e0b' : (colorLocal === '#18181b' ? '#52525b' : colorLocal)}`"
+                        :class="jugadorSeleccionado?.id === jugador.id ? 'bg-zinc-800' : 'bg-zinc-900'"
+                        class="border-2 rounded-lg py-1.5 sm:p-2 flex items-center justify-center shadow cursor-pointer transition">
                         <span x-text="jugador.numero || '00'" class="text-xl sm:text-3xl font-black text-zinc-100">00</span>
                     </button>
                 </template>
@@ -47,7 +52,10 @@
         <div class="col-span-2 lg:col-span-6 order-1 lg:order-2 flex flex-col justify-between items-center gap-3 sm:gap-4 py-1">
             <div class="w-full flex justify-between items-start gap-1.5 sm:gap-2">
                 <div class="flex flex-col items-center gap-1 sm:gap-1.5 flex-1">
-                    <span x-text="nombreLocal" class="text-[11px] sm:text-xs font-bold uppercase text-zinc-400 tracking-wider max-w-[95px] sm:max-w-[125px] truncate">LOCAL</span>
+
+                    <span x-text="nombreLocal"
+                          :style="`color: ${colorLocal === '#18181b' ? '#a1a1aa' : colorLocal}`"
+                          class="text-[11px] sm:text-xs font-bold uppercase tracking-wider max-w-[95px] sm:max-w-[125px] truncate">LOCAL</span>
                     <div class="bg-zinc-900 border-2 border-zinc-700 rounded-xl p-2 sm:p-3 w-full max-w-[135px] flex flex-col items-center">
                         <p class="text-zinc-400 text-[10px] sm:text-[11px] font-semibold uppercase">Puntos</p>
                         <p x-text="puntosLocal" class="text-amber-500 text-4xl sm:text-5xl font-bold">0</p>
@@ -69,10 +77,13 @@
                                 <button type="button" @click="abrirEdicionReloj()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-[10px] sm:text-xs font-bold cursor-pointer shadow">
                                     EDIT
                                 </button>
-                                <button type="button" @click="reiniciarReloj()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-700 hover:bg-zinc-600 text-white text-[10px] sm:text-xs font-bold cursor-pointer shadow">
+                                <button type="button" @click="abrirConfigColores()"
+                                        :class="configurandoColores ? 'bg-amber-500 text-black ring-2 ring-white' : 'bg-zinc-700 hover:bg-zinc-600 text-white'"
+                                        class="w-10 h-10 sm:w-12 sm:h-12 rounded-full text-[10px] sm:text-xs font-bold cursor-pointer shadow transition">
                                     CONFI
                                 </button>
                             </div>
+                            
                         </template>
 
                         <template x-if="editando">
@@ -107,10 +118,52 @@
                             </div>
                         </template>
                     </div>
+                    <div x-show="configurandoColores" x-transition
+                         class="w-full max-w-md bg-zinc-900 border-2 border-zinc-700 rounded-xl p-3 shadow-2xl space-y-3 mt-1">
+                        <div class="flex justify-between items-center border-b border-zinc-700 pb-1.5">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-200">Color de Equipos</span>
+                            <button type="button" @click="configurandoColores = false"
+                                    class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                                Listo
+                            </button>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-bold uppercase text-zinc-300 flex items-center justify-between">
+                                <span x-text="'Local: ' + nombreLocal"></span>
+                                <span class="w-4 h-4 rounded-full border border-white/40 inline-block" :style="`background-color: ${colorLocal}`"></span>
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="c in coloresBase" :key="'l-' + c.nombre">
+                                    <button type="button" @click="seleccionarColorEquipo('local', c.hex)" :title="c.nombre"
+                                            :style="`background-color: ${c.hex}`"
+                                            :class="colorLocal === c.hex ? 'ring-2 ring-amber-400 scale-110' : 'opacity-85 hover:opacity-100'"
+                                            class="w-7 h-7 rounded-full border border-zinc-500 cursor-pointer transition"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-bold uppercase text-zinc-300 flex items-center justify-between">
+                                <span x-text="'Visita: ' + nombreVisita"></span>
+                                <span class="w-4 h-4 rounded-full border border-white/40 inline-block" :style="`background-color: ${colorVisita}`"></span>
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="c in coloresBase" :key="'v-' + c.nombre">
+                                    <button type="button" @click="seleccionarColorEquipo('visita', c.hex)" :title="c.nombre"
+                                            :style="`background-color: ${c.hex}`"
+                                            :class="colorVisita === c.hex ? 'ring-2 ring-amber-400 scale-110' : 'opacity-85 hover:opacity-100'"
+                                            class="w-7 h-7 rounded-full border border-zinc-500 cursor-pointer transition"></button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="flex flex-col items-center gap-1 sm:gap-1.5 flex-1">
-                    <span x-text="nombreVisita" class="text-[11px] sm:text-xs font-bold uppercase text-zinc-400 tracking-wider max-w-[95px] sm:max-w-[125px] truncate">VISITA</span>
+                    <span x-text="nombreVisita"
+                          :style="`color: ${colorVisita === '#18181b' ? '#a1a1aa' : colorVisita}`"
+                          class="text-[11px] sm:text-xs font-bold uppercase tracking-wider max-w-[95px] sm:max-w-[125px] truncate">VISITA</span>
                     <div class="bg-zinc-900 border-2 border-zinc-700 rounded-xl p-2 sm:p-3 w-full max-w-[135px] flex flex-col items-center">
                         <p class="text-zinc-400 text-[10px] sm:text-[11px] font-semibold uppercase">Puntos</p>
                         <p x-text="puntosVisita" class="text-amber-500 text-4xl sm:text-5xl font-bold">0</p>
@@ -135,11 +188,11 @@
                 
                 <div class="flex justify-between items-center border-b border-zinc-700 pb-1.5">
                     <p class="text-xs sm:text-sm font-bold text-zinc-200">
-                        <span class="px-2 py-0.5 rounded bg-[#e8631c] text-white uppercase text-[10px] mr-1.5"
+                       <span class="px-2 py-0.5 rounded uppercase text-[10px] mr-1.5 font-extrabold"
+                              :style="`background-color: ${jugadorSeleccionado?.bando === 'local' ? colorLocal : colorVisita}; color: ${(jugadorSeleccionado?.bando === 'local' ? colorLocal : colorVisita) === '#ffffff' ? '#09090b' : '#ffffff'}`"
                               x-text="jugadorSeleccionado?.bando === 'local' ? nombreLocal : nombreVisita"></span>
                         #<span x-text="jugadorSeleccionado?.numero"></span>
-                        <span class="text-amber-400" x-text="jugadorSeleccionado?.nombre"></span>
-                    </p>
+                        <span class="text-amber-400" x-text="jugadorSeleccionado?.nombre"></span> </p>
                     <button type="button" @click="jugadorSeleccionado = null" class="text-zinc-400 hover:text-white font-bold text-sm px-1.5 cursor-pointer">✕</button>
                 </div>
 
@@ -293,18 +346,22 @@
                 </div>
             </div>
 
-            
-            <div class="bg-zinc-900 border-2 border-[#e8631c] rounded-lg py-1.5 sm:py-2 px-2 text-center shadow">
-                <p x-text="nombreVisita" class="text-[#e8631c] font-extrabold uppercase tracking-wider text-xs sm:text-base truncate">VISITA</p>
+            <div :style="`border-color: ${colorVisita === '#18181b' ? '#71717a' : colorVisita}; background-color: ${colorVisita === '#ffffff' ? '#ffffff' : 'rgb(24 24 27)'}`"
+                 class="border-2 rounded-lg py-1.5 sm:py-2 px-2 text-center shadow transition">
+                <p x-text="nombreVisita"
+                   :style="`color: ${colorVisita === '#ffffff' ? '#09090b' : (colorVisita === '#18181b' ? '#f4f4f5' : colorVisita)}`"
+                   class="font-extrabold uppercase tracking-wider text-xs sm:text-base truncate">VISITA</p>
             </div>
+            
 
             <div class="grid grid-cols-1 gap-1.5 sm:gap-2 flex-1">
                 <template x-for="jugador in titularesVisita" :key="jugador.id">
                     <button type="button"
                             @click="seleccionarJugador(jugador, 'visita')"
                             :title="jugador.nombre"
-                            :class="jugadorSeleccionado?.id === jugador.id ? 'border-amber-500 bg-zinc-800' : 'border-zinc-700 bg-zinc-900'"
-                            class="border-2 hover:border-[#e8631c] rounded-lg py-1.5 sm:p-2 flex items-center justify-center shadow cursor-pointer transition">
+                            :style="`border-color: ${jugadorSeleccionado?.id === jugador.id ? '#f59e0b' : (colorVisita === '#18181b' ? '#52525b' : colorVisita)}`"
+                            :class="jugadorSeleccionado?.id === jugador.id ? 'bg-zinc-800' : 'bg-zinc-900'"
+                            class="border-2 rounded-lg py-1.5 sm:p-2 flex items-center justify-center shadow cursor-pointer transition">
                         <span x-text="jugador.numero || '00'" class="text-xl sm:text-3xl font-black text-zinc-100">00</span>
                     </button>
                 </template>

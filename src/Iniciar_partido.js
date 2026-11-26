@@ -33,6 +33,22 @@ const componenteTablero = () => ({
   segundosIniciales: 0,
   reloj: null,
   editando: false,
+  configurandoColores: false,
+  colorLocal: '#e8631c',
+  colorVisita: '#e8631c',
+  coloresBase:[
+    { nombre: 'Rojo', hex: '#ef4444' },
+    { nombre: 'Rosado', hex: '#ec4899' },
+    { nombre: 'Amarillo', hex: '#eab308' },
+    { nombre: 'Azul', hex: '#2563eb' },
+    { nombre: 'Celeste', hex: '#38bdf8' },
+    { nombre: 'Negro', hex: '#18181b' },
+    { nombre: 'Blanco', hex: '#ffffff' },
+    { nombre: 'Verde', hex: '#22c55e' },
+    { nombre: 'Morado', hex: '#a855f7' },
+    { nombre: 'Naranjo', hex: '#e8631c' },
+    { nombre: 'Café', hex: '#78350f' },
+  ],
 
   get minutosFormateados() {
     return this.minutos < 10 ? '0' + this.minutos : this.minutos;
@@ -252,7 +268,21 @@ const componenteTablero = () => ({
     clearInterval(this.reloj);
     this.reloj = null;
     this.pausarPosesion();
+    this.configurandoColores = false;
     this.editando = true;
+  },
+
+    abrirConfigColores() {
+    this.editando = false;
+    this.configurandoColores = !this.configurandoColores;
+  },
+
+  seleccionarColorEquipo(bando, hex) {
+    if (bando === 'local') {
+      this.colorLocal = hex;
+    } else {
+      this.colorVisita = hex;
+    }
   },
 
   guardarTiempoReloj() {
