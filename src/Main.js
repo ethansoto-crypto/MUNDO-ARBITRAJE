@@ -39,3 +39,16 @@ formulario.addEventListener('submit', async (e) => {
   }
 });
 
+botonEnviar.addEventListener('click', (e) => {
+e.preventDefault();
+
+const correo_recuperar = document.querySelector('#correo_recuperacion').value.trim() || '';
+
+  if (!correo_recuperar) {
+    alert('Ingresa tu correo para recuperar contraseña');
+    return
+  }
+
+  alert('correo enviado, revisar bandeja');
+})
+

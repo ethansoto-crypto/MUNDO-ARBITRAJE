@@ -76,22 +76,6 @@ body.pagina-principal main > article h1{
     border: 2px solid #e8631c;
 }
 
-#formulario_1 button {
-    margin: 7px;
-    font-family: fantasy;
-    transition-duration: 0.4s;
-    text-transform: uppercase;
-    font-size: 20px;
-    border: 2px solid #e8631c;
-    border-radius: 35%;
-    color: #ffffff;
-
-}
-
-#formulario_1 button:hover {
-    background-color: #e8631c ;
-    color: #ffffff;
-}
 
 body.pagina-cuenta{
     margin: 0;
