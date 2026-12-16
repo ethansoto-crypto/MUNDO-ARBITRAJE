@@ -1,0 +1,122 @@
+[
+ {
+    "id": 1,
+    "equipoLocal": "UCH",
+    "equipoVisitante": "PUC",
+    "sede": "UDP",
+    "categoria": "Masculino",
+    "fecha": "2026-10-12",
+    "hora": "18:30",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 2,
+    "equipoLocal": "USACH",
+    "equipoVisitante": "UNAB",
+    "sede": "USACH",
+    "categoria": "Femenino",
+    "fecha": "2026-10-14",
+    "hora": "19:00",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 3,
+    "equipoLocal": "UDP",
+    "equipoVisitante": "UAI",
+    "sede": "UDP",
+    "categoria": "Femenino",
+    "fecha": "2026-10-19",
+    "hora": "17:30",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 4,
+    "equipoLocal": "UTFSM",
+    "equipoVisitante": "UANDES",
+    "sede": "USACH",
+    "categoria": "Masculino",
+    "fecha": "2026-10-21",
+    "hora": "20:00",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 5,
+    "equipoLocal": "UMAYOR",
+    "equipoVisitante": "UFT",
+    "sede": "UDP",
+    "categoria": "Masculino",
+    "fecha": "2026-10-26",
+    "hora": "18:00",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 6,
+    "equipoLocal": "PUC",
+    "equipoVisitante": "UNAB",
+    "sede": "USACH",
+    "categoria": "Femenino",
+    "fecha": "2026-10-28",
+    "hora": "18:30",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 7,
+    "equipoLocal": "UCH",
+    "equipoVisitante": "UAI",
+    "sede": "UDP",
+    "categoria": "Femenino",
+    "fecha": "2026-11-02",
+    "hora": "19:30",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 8,
+    "equipoLocal": "USACH",
+    "equipoVisitante": "UDP",
+    "sede": "USACH",
+    "categoria": "Masculino",
+    "fecha": "2026-11-04",
+    "hora": "20:15",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 9,
+    "equipoLocal": "UANDES",
+    "equipoVisitante": "UMAYOR",
+    "sede": "UDP",
+    "categoria": "Masculino",
+    "fecha": "2026-11-09",
+    "hora": "18:00",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  },
+  {
+    "id": 10,
+    "equipoLocal": "UFT",
+    "equipoVisitante": "UTFSM",
+    "sede": "USACH",
+    "categoria": "Femenino",
+    "fecha": "2026-11-11",
+    "hora": "19:00",
+    "arbitro": "Giovanny Guerra",
+    "mc": "Javier Urrutia",
+    "cronometrista": "Ethan Soto"
+  }
+]
