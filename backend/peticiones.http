@@ -1,0 +1,34 @@
+@api = http://localhost:3000/api
+
+### Registro válido -> 201
+# @name registro
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Juan Perez", "usuario": "juan_arbitro", "password": "password123" }
+
+### Login correcto -> 200
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "usuario": "juan_arbitro", "password": "password123" }
+
+### Login incorrecto -> 401
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "usuario": "juan_arbitro", "password": "otra" }
+
+### Registro con datos inválidos -> 422
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "A", "usuario": "Con Espacios", "password": "1" }
+
+### Usuario de la sesión con el token del login -> 200
+GET {{api}}/auth/yo
+Authorization: Bearer {{login.response.body.data.token}}
+
+### Sin token -> 401
+GET {{api}}/auth/yo
