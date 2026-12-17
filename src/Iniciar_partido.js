@@ -343,7 +343,7 @@ const componenteTablero = () => ({
       historial.unshift(resultadoPartido);
       localStorage.setItem('partidos_terminados', JSON.stringify(historial));
 
-      window.location.href = './index.html';
+      window.location.href = './Principal.html';
       
     }
   });
