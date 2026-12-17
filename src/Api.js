@@ -70,12 +70,14 @@ export async function iniciarSesion(usuarioIngresado, claveIngresada) {
     if (res.ok) base = await res.json();
   } catch (e) {}
 
-  const registrados = JSON.parse(localStorage.getItem('usuarios_registrados') || '[]');
-  const todos = [...base, ...registrados];
+ const registradosApi = JSON.parse(localStorage.getItem('usuarios_registrados') || '[]');
+  const registradosCuenta = JSON.parse(localStorage.getItem('usuario_mundo_arbitraje') || '[]');
+  const todos = [...base, ...registradosApi, ...registradosCuenta];
 
-  const encontrado = todos.find(
-    (u) => u.usuario === usuarioIngresado && u.clave === claveIngresada
-  );
+  const encontrado = todos.find((u) => {
+    const claveGuardada = u.clave || u.password || u.contraseña;
+    return u.usuario === usuarioIngresado && claveGuardada === claveIngresada;
+  });
 
   if (!encontrado) {
     return { ok: false, status: 401, error: 'Usuario o contraseña incorrectos.' };
