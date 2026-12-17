@@ -317,18 +317,39 @@ const componenteTablero = () => ({
   },
 
   terminarPartido() {
-    if (confirm('¿Seguro que deseas terminar el partido?')) {
+    if (!confirm('¿Seguro que deseas terminar el partido?'))return;
       clearInterval(this.reloj);
       this.pausarPosesion();
-      window.history.back();
-    }
-  }
-});
+      this.reloj = null;
 
-if (window.Alpine) {
-  window.Alpine.data('tableroPartido', componenteTablero);
-} else {
-  document.addEventListener('alpine:init', () => {
-    window.Alpine.data('tableroPartido', componenteTablero);
+      const params = new URLSearchParams(window.location.search);
+      const resultadoPartido = {
+        id: params.get('id') || 'ultimo-partido',
+        estado: 'terminado',
+        fechaTermino: new Date().toISOString(),
+        nombreLocal: this.nombreLocal,
+        nombreVisita: this.nombreVisita,
+        puntosLocal: this.puntosLocal,
+        puntosVisita: this.puntosVisita,
+        faltasLocal: this.faltasLocal,
+        faltasVisita: this.faltasVisita,
+        periodo: this.periodo,
+        titularesLocal: this.titularesLocal,
+        titularesVisita: this.titularesVisita,
+      };
+      localStorage.setItem('ultimo_partido_terminado', JSON.stringify(resultadoPartido));
+
+      const historial = JSON.parse(localStorage.getItem('partidos_terminados') || '[]');
+      historial.unshift(resultadoPartido);
+      localStorage.setItem('partidos_terminados', JSON.stringify(historial));
+
+      window.location.href = './index.html';
+      
+    }
   });
-}
+ if (window.Alpine) {
+      window.Alpine.data('tableroPartido', componenteTablero);
+    } else {
+      document.addEventListener('alpine:init', () => {
+        window.Alpine.data('tableroPartido', componenteTablero);
+      });

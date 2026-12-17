@@ -51,7 +51,40 @@
             <strong>ASIGNACIONES Y PARTIDOS</strong>
           </h2>
           
-          <div class="space-y-3">
+          <div class="space-y-3"
+            x-data="asignacionesPartidos()">
+            <template x-for="partido in listaPartidos" :key="partido.clave">
+              <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <header class="font-bold text-slate-100 text-sm md:text-base"
+                        x-text="`${partido.titulo}: ${partido.local} (Local) vs ${partido.visita} (Visita)`"></header>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800"
+                        x-text="partido.info"></span>
+
+                  <template x-if="obtenerResultado(partido)?.estado === 'terminado'">
+                    <div class="flex items-center gap-2">
+                      <span class="bg-emerald-950 text-emerald-300 border border-emerald-700 text-xs font-bold uppercase px-2 py-1 rounded">
+                        Terminado
+                      </span>
+                      <span class="bg-slate-950 text-amber-400 border border-amber-500/40 font-black text-sm px-3 py-1 rounded">
+                        <span x-text="obtenerResultado(partido).puntosLocal ?? 0"></span>
+                        -
+                        <span x-text="obtenerResultado(partido).puntosVisita ?? 0"></span>
+                      </span>
+                    </div>
+                  </template>
+
+                  <template x-if="obtenerResultado(partido)?.estado !== 'terminado'">
+                    <a :href="`./Jugadores.html?local=${encodeURIComponent(partido.local)}&visita=${encodeURIComponent(partido.visita)}&id=${encodeURIComponent(partido.clave)}`"
+                      class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
+                      Iniciar Partido
+                    </a>
+                  </template>
+                </div>
+              </article>
+            </template>
+          </div>
            
             <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3"> 
               <header class="font-bold text-slate-100 text-sm md:text-base">
