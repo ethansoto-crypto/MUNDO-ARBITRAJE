@@ -34,3 +34,5 @@ tarjetasPartidos.forEach((tarjeta) => {
     }
   });
 });
+import { obtenerPartidos } from './Api.js';
+window.obtenerPartidos = obtenerPartidos;

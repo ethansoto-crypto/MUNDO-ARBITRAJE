@@ -50,59 +50,103 @@
           </h1>
         </article>
 
-        <section class="bg-slate-900/80 backdrop-blur border border-slate-700/70 p-5 rounded-xl shadow-lg space-y-4">
+        <section
+          x-data="{partidos: [], q: '', sede: '', categoria: '', orden: 'asc', cargando: true, error: '', 
+          async cargar(){
+          this.cargando = true;
+          this.error = '';
+          try {
+            const res = await obtenerPartidos();
+            if (!res.ok) {
+              this.error = res.error;
+            } else {
+            this.partidos = res.data;
+            }
+          } catch (e) {
+            this.error = 'Error: ' + e.message;
+          } finally {
+            this.cargando = false;
+          }
+          },
+
+            partidosFiltrados() {
+              const lista = this.partidos.filter(p => {
+                const texto = (p.equipoLocal + ' ' + p.equipoVisitante + ' ' + p.sede + ' ' + p.categoria + ' ' + p.arbitro).toLowerCase();
+                const coincideTexto = texto.includes(this.q.toLowerCase());
+                const coincideSede = this.sede === '' || p.sede === this.sede;
+                const coincideCat = this.categoria === '' || p.categoria === this.categoria;
+                return coincideTexto && coincideSede && coincideCat;
+              });
+
+                lista.sort((par1, par2) => {
+                const fecha1 = par1.fecha + ' ' + par1.hora;
+                const fecha2 = par2.fecha + ' ' + par2.hora;
+
+                if (this.orden === 'asc') {
+                return fecha1.localeCompare(fecha2);
+          }     else {
+                    return fecha2.localeCompare(fecha1);
+                }
+          });
+              return lista;
+            }
+          }"
+          x-init="cargar()"
+          class="bg-slate-900/80 backdrop-blur border border-slate-700/70 p-5 rounded-xl shadow-lg space-y-4"
+        >
           <h2 class="text-xl font-bold text-amber-400 border-b border-slate-700 pb-2 text-center md:text-left">
             <strong>ASIGNACIONES Y PARTIDOS</strong>
           </h2>
 
-          <div class="space-y-3">
-            <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <header class="font-bold text-slate-100 text-sm md:text-base">
-                Partido 1: UDP (Local) vs UCEM (Visita)
-              </header>
-              <div class="flex items-center gap-3">
-                <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800">16:00 | Gimnasio UDP</span>
-                <a href="./Jugadores.html?local=UDP&visita=UCEM" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
-                  Iniciar Partido
-                </a>
-              </div>
-            </article>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <input
+              type="text"
+              x-model="q"
+              placeholder="Buscar equipo o sede"
+              class="bg-slate-800 border border-slate-700 text-slate-100 text-sm p-2 rounded-lg"
+            />
+            <select x-model="sede" class="bg-slate-800 border border-slate-700 text-slate-100 text-sm p-2 rounded-lg">
+              <option value="">Todas las sedes</option>
+              <option value="UDP">UDP</option>
+              <option value="USACH">USACH</option>
+            </select>
+            <select x-model="categoria" class="bg-slate-800 border border-slate-700 text-slate-100 text-sm p-2 rounded-lg">
+              <option value="">Todas las categorias</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+            </select>
+            <select x-model="orden" class="bg-slate-800 border border-slate-700 text-slate-100 text-sm p-2 rounded-lg">
+              <option value="asc">Proximos primero</option>
+              <option value="desc">Ultimos primero</option>
+            </select>
+          </div>
 
-            <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <header class="font-bold text-slate-100 text-sm md:text-base">
-                Partido 2: UDP (Local) vs UC (Visita)
-              </header>
-              <div class="flex items-center gap-3">
-                <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800">17:30 | Gimnasio UDP</span>
-                <a href="./Jugadores.html?local=UDP&visita=UC" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
-                  Iniciar Partido
-                </a>
-              </div>
-            </article>
+          <p x-show="cargando" class="text-slate-300 text-sm">cargando partidos</p>
 
-            <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <header class="font-bold text-slate-100 text-sm md:text-base">
-                Partido 3: USACH (Local) vs UCEM (Visita)
-              </header>
-              <div class="flex items-center gap-3">
-                <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800">15:00 | Gimnasio USACH</span>
-                <a href="./Jugadores.html?local=USACH&visita=UCEM" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
-                  Iniciar Partido
-                </a>
-              </div>
-            </article>
-
-            <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <header class="font-bold text-slate-100 text-sm md:text-base">
-                Partido 4: USACH (Local) vs UC (Visita)
-              </header>
-              <div class="flex items-center gap-3">
-                <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800">16:30 | Gimnasio USACH</span>
-                <a href="./Jugadores.html?local=USACH&visita=UC" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
-                  Iniciar Partido
-                </a>
-              </div>
-            </article>
+          <div x-show="error" class="bg-rose-950/70 border border-rose-700 p-3 rounded-lg text-sm text-rose-200">
+            <p x-text="error"></p>
+            <button type="button" @click="cargar()" class="mt-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1 rounded">
+              Reintentar
+            </button>
+          </div>
+          <p x-show="!cargando && !error && partidosFiltrados().length === 0" class="text-slate-300 text-sm">
+            No hay partidos que coincidan
+          </p>
+          <div x-show="!cargando && !error" class="space-y-3">
+            <template x-for="p in partidosFiltrados()" :key="p.id">
+              <article class="bg-slate-800/70 border border-slate-700/80 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <header class="font-bold text-slate-100 text-sm md:text-base">
+                  <span x-text="p.equipoLocal + ' (Local) vs ' + p.equipoVisitante + ' (Visita)'"></span>
+                  <span class="block text-xs font-normal text-slate-400" x-text="p.categoria + ' · ' + p.fecha"></span>
+                </header>
+                <div class="flex items-center gap-3">
+                  <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800" x-text="p.hora + ' | Gimnasio ' + p.sede"></span>
+                  <a :href="'./Jugadores.html?local=' + p.equipoLocal + '&visita=' + p.equipoVisitante" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
+                    Iniciar Partido
+                  </a>
+                </div>
+              </article>
+            </template>
           </div>
 
           <footer class="pt-3 border-t border-slate-700/80 text-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs md:text-sm bg-slate-950/40 p-3 rounded-lg">

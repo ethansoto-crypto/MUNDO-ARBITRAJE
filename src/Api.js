@@ -93,3 +93,17 @@ export async function iniciarSesion(usuarioIngresado, claveIngresada) {
   localStorage.setItem('sesion_activa', JSON.stringify(sesion));
   return { ok: true, status: 200, data: sesion };
 }
+export async function obtenerPartidos() {
+  await esperar(500);
+
+  try {
+    const res = await fetch('/mocks/Partidos.json');
+    if (!res.ok) {
+      return { ok: false, status: res.status, error: 'No se pudo cargar los partidos' };
+    }
+    const data = await res.json();
+    return { ok: true, status: 200, data };
+  } catch (e) {
+    return { ok: false, status: 500, error: 'Error al leer los datos' };
+  }
+}
