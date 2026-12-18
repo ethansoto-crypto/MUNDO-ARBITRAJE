@@ -16,3 +16,25 @@ export function partidoJSON(partido) {
     jugadores: jugadores ?? [],
   };
 }
+
+export function incidenciaJSON(incidencia) {
+  const data = incidencia.toJSON ? incidencia.toJSON() : incidencia;
+  return {
+    id: data.id,
+    partidoId: data.partidoId,
+    autorId: data.autorId,
+    tipo: data.tipo,
+    minuto: data.minuto,
+    descripcion: data.descripcion,
+    creadoEn: data.creadoEn,
+    actualizadoEn: data.actualizadoEn,
+    autor: data.autor
+      ? {
+          id: data.autor.id,
+          nombre: data.autor.nombre,
+          usuario: data.autor.usuario,
+          rol: data.autor.rol,
+        }
+      : undefined,
+  };
+}
