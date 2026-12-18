@@ -3,11 +3,14 @@ import * as partidos from '../controladores/partidos.js';
 import { autenticar, autenticarOpcional } from '../middlewares/autenticar.js';
 import { soloAutorOAdmin } from '../middlewares/permisos.js';
 import { Partido } from '../modelos/index.js';
+import * as incidencias from '../controladores/incidencias.js';
 
 const soloAutorDelPartido = soloAutorOAdmin(Partido, 'el partido');
 
 export const rutasPartidos = Router();
 
+rutasPartidos.get('/:id/incidencias', incidencias.listarDePartido);
+rutasPartidos.post('/:id/incidencias', autenticar, incidencias.crear);
 rutasPartidos.get('/', autenticarOpcional, partidos.listar);
 rutasPartidos.get('/:id', autenticarOpcional, partidos.obtener);
 rutasPartidos.post('/', autenticar, partidos.crear);
