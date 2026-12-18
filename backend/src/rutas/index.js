@@ -6,4 +6,4 @@ import { rutasPartidos } from './partidos.js';
 export const rutas = Router();
 rutas.use('/auth', rutasAuth);
 rutas.use('/jugadores', rutasJugadores);
-rutas.use('/partido', rutasPartidos);
+rutas.use('/partidos', rutasPartidos);
