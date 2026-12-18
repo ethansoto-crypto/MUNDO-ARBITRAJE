@@ -39,7 +39,7 @@ export async function listar(req, res) {
   if (categoria) where.categoria = categoria;
   if (sede) where.sede = sede;
   if (autorId) where.autorId = autorId;
-
+  
   const { count, rows } = await Partido.findAndCountAll({
     where,
     include: INCLUIR_RELACIONES,
@@ -58,4 +58,65 @@ export async function listar(req, res) {
       totalPaginas: Math.ceil(count / limite),
     },
   });
+}
+
+export async function crear(req, res) {
+  const { equipoLocal, equipoVisitante, fecha, categoria, sede, jugadoresIds } = req.body;
+
+  if (!equipoLocal || !equipoVisitante) {
+    return res.status(400).json({ error: 'Debes indicar equipoLocal y equipoVisitante.' });
+  }
+
+  const partido = await Partido.create({
+    equipoLocal,
+    equipoVisitante,
+    fecha,
+    categoria,
+    sede,
+    autorId: req.usuario?.id ?? req.body.autorId,
+  });
+
+  if (jugadoresIds?.length) {
+    await partido.setJugadores(jugadoresIds);
+  }
+
+  const completo = await Partido.findByPk(partido.id, {
+    include: INCLUIR_RELACIONES,
+  });
+
+  res.status(201).json({ data: partidoJSON(completo) });
+}
+
+export async function actualizar(req, res) {
+  const partido = await Partido.findByPk(req.params.id);
+
+  if (!partido) {
+    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
+  }
+
+  const { equipoLocal, equipoVisitante, fecha, categoria, sede, jugadoresIds } = req.body;
+
+  await partido.update({ equipoLocal, equipoVisitante, fecha, categoria, sede });
+
+  if (jugadoresIds) {
+    await partido.setJugadores(jugadoresIds);
+  }
+
+  const completo = await Partido.findByPk(partido.id, {
+    include: INCLUIR_RELACIONES,
+  });
+
+  res.json({ data: partidoJSON(completo) });
+}
+
+export async function eliminar(req, res) {
+  const partido = await Partido.findByPk(req.params.id);
+
+  if (!partido) {
+    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
+  }
+
+  await partido.destroy();
+
+  res.status(204).send();
 }
