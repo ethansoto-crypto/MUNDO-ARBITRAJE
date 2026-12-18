@@ -9,7 +9,8 @@
     "hora": "18:30",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+    "autorId": 1
   },
   {
     "id": 2,
@@ -21,7 +22,8 @@
     "hora": "19:00",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 2
   },
   {
     "id": 3,
@@ -33,7 +35,8 @@
     "hora": "17:30",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 3
   },
   {
     "id": 4,
@@ -45,7 +48,8 @@
     "hora": "20:00",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 3
   },
   {
     "id": 5,
@@ -57,7 +61,8 @@
     "hora": "18:00",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 2
   },
   {
     "id": 6,
@@ -69,7 +74,8 @@
     "hora": "18:30",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 1
   },
   {
     "id": 7,
@@ -81,7 +87,8 @@
     "hora": "19:30",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 2
   },
   {
     "id": 8,
@@ -93,7 +100,8 @@
     "hora": "20:15",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 3
   },
   {
     "id": 9,
@@ -105,7 +113,8 @@
     "hora": "18:00",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 2
   },
   {
     "id": 10,
@@ -117,6 +126,7 @@
     "hora": "19:00",
     "arbitro": "Giovanny Guerra",
     "mc": "Javier Urrutia",
-    "cronometrista": "Ethan Soto"
+    "cronometrista": "Ethan Soto",
+     "autorId": 1
   }
 ]
