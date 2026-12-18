@@ -31,15 +31,15 @@ Credenciales:
 Para poder acceder a todas las paginas del sitio web es nesesario logearse antes, para ello debe elegir alguno de estos 3 usuarios:
 
 Usuario 1:
-Nombre de usuario: Javier_urrutia23
+Nombre de usuario: javier_urrutia23
 Contraseña: 12345678
 
 Usuario 2:
-Nombre de usuario: Giovanny_Guerra4
+Nombre de usuario: giovanny_guerra4
 Contraseña: G1234567
 
 Usuario 3:
-Nombre de usuario: Ethan_Soto8
+Nombre de usuario: ethan_soto8
 Contraseña: Ethan1234
 
 
