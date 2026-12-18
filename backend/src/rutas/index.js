@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { rutasAuth } from './auth.js';
 import { rutasJugadores } from './jugadores.js';
+import { rutasPartidos } from './partidos.js';
 
 export const rutas = Router();
 rutas.use('/auth', rutasAuth);
 rutas.use('/jugadores', rutasJugadores);
+rutas.use('/partido', rutasPartidos);
