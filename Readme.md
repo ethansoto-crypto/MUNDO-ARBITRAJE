@@ -49,3 +49,15 @@ Funcion en js/api.js:                   Metodo:         Ruta:
 - guardarPlanilla(datosPlanilla)        Post/Put        /api/planilla
 - registrarUsuario(nuevoUsuario)        Post            /api/usuarios
 - iniciarSesion(usuario, clave)         Post            /api/auth/login
+
+### Como levantar el backend
+
+Para levantar el backend se deben colocar los siguientes comandos en una terminal en el orden que se observan:
+
+- cd backend -> Entra a backend.
+- npm install -> Instala las dependencias necesarias.
+- cp .env.example .env (En Windows: copy .env.example .env) -> Crea una copia del archivo de configuración para que el servidor funcione.
+- npm run sembrar -> Carga los datos de prueba en la base de datos.
+- npm run dev (API en http://localhost:3000/api) -> Inicia el servidor.
+
+Se abrira una nube abajo a la derecha que tiene la opcion de llevar al servidor, posterior a eso se debe incluir al final del link /api/partidos (o jugadores).
