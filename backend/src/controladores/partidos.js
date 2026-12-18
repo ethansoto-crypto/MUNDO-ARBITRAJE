@@ -88,12 +88,7 @@ export async function crear(req, res) {
 }
 
 export async function actualizar(req, res) {
-  const partido = await Partido.findByPk(req.params.id);
-
-  if (!partido) {
-    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
-  }
-
+  const partido = req.recurso;
   const { equipoLocal, equipoVisitante, fecha, categoria, sede, jugadoresIds } = req.body;
 
   await partido.update({ equipoLocal, equipoVisitante, fecha, categoria, sede });
@@ -110,13 +105,6 @@ export async function actualizar(req, res) {
 }
 
 export async function eliminar(req, res) {
-  const partido = await Partido.findByPk(req.params.id);
-
-  if (!partido) {
-    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
-  }
-
-  await partido.destroy();
-
+  const partido = req.recurso;
   res.status(204).send();
 }
