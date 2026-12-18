@@ -32,3 +32,7 @@ Authorization: Bearer {{login.response.body.data.token}}
 
 ### Sin token -> 401
 GET {{api}}/auth/yo
+
+### Token inventado -> 401
+GET {{api}}/auth/yo
+Authorization: Bearer token_falso_123.abc.xyz
