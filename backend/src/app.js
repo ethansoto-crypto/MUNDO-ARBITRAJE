@@ -15,11 +15,6 @@ app.use(cors({ origin: config.origenesFrontend }));
 
 app.use(express.json({ limit: '100kb' }));
 
-
-app.get('/api/salud', (req, res) => {
-  res.json({ data: { estado: 'FUNCIONANDO' } });
-});
-
 app.use('/api',rutas);
 import { rutaNoEncontrada, manejarErrores } from './middlewares/errores.js';
 
