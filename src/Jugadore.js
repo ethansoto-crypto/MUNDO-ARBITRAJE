@@ -34,7 +34,16 @@ const componentePlanilla = () => ({
     this.error = '';
 
     try {
-      const res = await obtenerPlanilla(forzarError);
+      
+      if (forzarError) {
+        this.error = 'Error simulado de carga.';
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const partidoId = params.get('id') || 1;
+      const res = await obtenerPlanilla(partidoId);
+
       if (!res.ok) {
         this.error = res.error;
         return;
