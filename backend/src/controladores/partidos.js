@@ -72,7 +72,7 @@ export async function listar(req, res) {
       totalPaginas: Math.ceil(count / limite),
     },
   });
-
+}
 export async function crear(req, res) {
   const { equipoLocal, equipoVisitante, fecha, categoria, sede, jugadoresIds } = req.body;
 
