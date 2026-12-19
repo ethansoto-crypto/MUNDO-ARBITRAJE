@@ -164,10 +164,11 @@
                   <span class="bg-sky-950 text-sky-300 text-xs px-2.5 py-1 rounded border border-sky-800" x-text="p.hora + ' | Gimnasio ' + p.sede"></span>
 
                   <template x-if="!partidoTerminado(p)">
-                    <a :href="'./Jugadores.html?id=' + p.id + '&local=' + encodeURIComponent(p.equipoLocal) + '&visita=' + encodeURIComponent(p.equipoVisitante)"
+                    <a :href="'./Jugadores.html?id=' + p.id + '&local=' + encodeURIComponent(p.equipoLocal) + '&visita=' + encodeURIComponent(p.equipoVisitante) + '&categoria=' + encodeURIComponent(p.categoria)"
                       class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded transition duration-200">
                       Iniciar Partido
                     </a>
+
                   </template>
 
                   <template x-if="partidoTerminado(p)">
