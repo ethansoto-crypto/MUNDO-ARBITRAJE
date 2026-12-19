@@ -111,27 +111,34 @@ export async function obtenerPartidos(filtros = {}) {
 }
 export async function obtenerPlanilla(partidoId = 1) {
   const idValido = partidoId && partidoId !== 'false' ? partidoId : 1;
-  const res = await api.partidos.listarJugadores(idValido);
-  if (!res.ok) return res;
+  const [resPartido, resJugadores] = await Promise.all([
+    api.partidos.obtener(idValido),
+    api.partidos.listarJugadores(idValido),
+  ]);
 
-  const todos = res.data ?? [];
+  if (!resJugadores.ok) return resJugadores;
+
+  const partido = resPartido.ok ? resPartido.data : null;
+  const todos = resJugadores.data ?? [];
+
   return {
     ok: true,
-    status: res.status,
+    status: resJugadores.status,
     data: {
       local: {
-        nombre: 'Equipo Local',
+        nombre: partido?.equipoLocal || 'Equipo Local',
         entrenador: '',
         jugadores: todos.filter((j) => j.equipo === 'local'),
       },
       visita: {
-        nombre: 'Equipo Visita',
+        nombre: partido?.equipoVisitante || 'Equipo Visita',
         entrenador: '',
         jugadores: todos.filter((j) => j.equipo === 'visita'),
       },
     },
   };
 }
+
 
 export async function guardarPlanilla(datosPlanilla, partidoId = 1) {
   const idValido = partidoId && partidoId !== 'false' ? partidoId : 1;

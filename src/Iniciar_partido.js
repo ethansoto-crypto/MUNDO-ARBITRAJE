@@ -66,9 +66,8 @@ const componenteTablero = () => ({
 
       if (res.ok && res.data) {
         const { local, visita } = res.data;
-
-        this.nombreLocal = local.nombre?.trim() || 'LOCAL';
-        this.nombreVisita = visita.nombre?.trim() || 'VISITA';
+          this.nombreLocal = params.get('local') || local.nombre?.trim() || 'LOCAL';
+          this.nombreVisita = params.get('visita') || visita.nombre?.trim() || 'VISITA';
 
         const titL = (local.jugadores || []).filter((j) => j.titular && j.habilitado);
         const titV = (visita.jugadores || []).filter((j) => j.titular && j.habilitado);

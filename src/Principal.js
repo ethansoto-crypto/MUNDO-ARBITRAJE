@@ -1,28 +1,39 @@
-const boton_cerrar_sesion = document.querySelector('#boton_cerrar_sesion')
+import { obtenerPartidos } from './Api.js';
+window.obtenerPartidos = obtenerPartidos;
 
-if(boton_cerrar_sesion){
-boton_cerrar_sesion.addEventListener("click", (e)=>{
-    e.preventDefault()
-    window.location.href = './index.html';
+const boton_cerrar_sesion = document.querySelector('#boton_cerrar_sesion');
+
+if (boton_cerrar_sesion) {
+  boton_cerrar_sesion.addEventListener('click', (e) => {
+    e.preventDefault();
     localStorage.removeItem('sesion_activa');
-});
+    window.location.href = './index.html';
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const partidosTerminados = JSON.parse(localStorage.getItem('partidos_terminados') || '[]');
   const tarjetasPartidos = document.querySelectorAll('section article');
 
-tarjetasPartidos.forEach((tarjeta) => {
+  tarjetasPartidos.forEach((tarjeta) => {
     const enlace = tarjeta.querySelector('a');
     if (!enlace) return;
+
     const url = new URL(enlace.href, window.location.origin);
+    const idLink = url.searchParams.get('id');
     const localLink = (url.searchParams.get('local') || '').toUpperCase();
-    const visitaLink = (url.searchParams.get('visita') || '').toUpperCase(); 
-    const terminado = partidosTerminados.find(
-      (partido) =>
+    const visitaLink = (url.searchParams.get('visita') || '').toUpperCase();
+
+    const terminado = partidosTerminados.find((partido) => {
+      if (idLink && String(partido.id) === String(idLink)) return true;
+      return (
+        localLink &&
+        visitaLink &&
         (partido.nombreLocal || '').toUpperCase() === localLink &&
         (partido.nombreVisita || '').toUpperCase() === visitaLink
-    );
+      );
+    });
+
     if (terminado && !enlace.parentElement.querySelector('.marcador-partido')) {
       enlace.style.display = 'none';
 
@@ -34,5 +45,3 @@ tarjetasPartidos.forEach((tarjeta) => {
     }
   });
 });
-import { obtenerPartidos } from './Api.js';
-window.obtenerPartidos = obtenerPartidos;
