@@ -1,109 +1,134 @@
-const LATENCIA = 500;
-const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(/\/$/, '');
 
-export async function obtenerPlanilla(forzarError = false) {
-  await esperar(LATENCIA);
+function consulta(filtros = {}) {
+  const limpios = Object.entries(filtros).filter(
+    ([, valor]) => valor !== undefined && valor !== null && valor !== ''
+  );
+  const texto = new URLSearchParams(limpios).toString();
+  return texto ? `?${texto}` : '';
+}
 
-  if (forzarError) {
-    return { ok: false, status: 500, error: 'Error 500: Simulado al cargar la planilla de jugadores.' };
-  }
+async function pedir(metodo, ruta, cuerpo) {
+  const token = localStorage.getItem('token');
+  const headers = {};
+  if (cuerpo !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
-    const guardada = JSON.parse(localStorage.getItem('planilla_partido'));
-    if (guardada) {
-      return { ok: true, status: 200, data: guardada };
+    const res = await fetch(BASE + ruta, {
+      method: metodo,
+      headers,
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+    const json = res.status === 204 ? null : await res.json().catch(() => null);
+
+    if (res.status === 401 && token) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario_activo');
+      localStorage.removeItem('sesion_activa');
+      window.dispatchEvent(new CustomEvent('sesion-expirada'));
     }
 
-    const res = await fetch('/mocks/Jugadores.json');
     if (!res.ok) {
-      return { ok: false, status: res.status, error: 'No se encontró el archivo de jugadores.' };
+      return {
+        ok: false,
+        status: res.status,
+        data: null,
+        error: json?.error ?? `Error ${res.status}`,
+        ...(json?.errores && { errores: json.errores }),
+      };
     }
 
-    const todos = await res.json();
-    const data = {
+    return {
+      ok: true,
+      status: res.status,
+      data: json?.data ?? null,
+      error: null,
+      ...(json?.paginacion && { paginacion: json.paginacion }),
+    };
+  } catch {
+    return { ok: false, status: 0, data: null, error: 'No hay conexión con el servidor.' };
+  }
+}
+
+export const api = {
+  auth: {
+    login: (credenciales) => pedir('POST', '/auth/login', credenciales),
+    registro: (datos) => pedir('POST', '/auth/registro', datos),
+    yo: () => pedir('GET', '/auth/yo'),
+  },
+  partidos: {
+    listar: (filtros) => pedir('GET', `/partidos${consulta(filtros)}`),
+    obtener: (id) => pedir('GET', `/partidos/${id}`),
+    crear: (datos) => pedir('POST', '/partidos', datos),
+    actualizar: (id, datos) => pedir('PUT', `/partidos/${id}`, datos),
+    eliminar: (id) => pedir('DELETE', `/partidos/${id}`),
+    listarJugadores: (id) => pedir('GET', `/partidos/${id}/jugadores`),
+    inscribirJugador: (id, jugadorId) => pedir('POST', `/partidos/${id}/jugadores`, { jugadorId }),
+    quitarJugador: (id, jugadorId) => pedir('DELETE', `/partidos/${id}/jugadores/${jugadorId}`),
+  },
+};
+
+export async function registrarUsuario(nuevoUsuario) {
+  const res = await api.auth.registro({
+    nombre: nuevoUsuario.nombre || nuevoUsuario.usuario,
+    usuario: nuevoUsuario.usuario,
+    password: nuevoUsuario.password || nuevoUsuario.clave,
+  });
+
+  if (res.ok && res.data) {
+    if (res.data.token) localStorage.setItem('token', res.data.token);
+    const usuario = res.data.usuario ?? res.data;
+    localStorage.setItem('usuario_activo', JSON.stringify(usuario));
+    localStorage.setItem('sesion_activa', JSON.stringify(usuario));
+  }
+  return res;
+}
+
+export async function iniciarSesion(usuarioIngresado, claveIngresada) {
+  const res = await api.auth.login({
+    usuario: usuarioIngresado,
+    password: claveIngresada,
+  });
+
+  if (res.ok && res.data) {
+    if (res.data.token) localStorage.setItem('token', res.data.token);
+    const usuario = res.data.usuario ?? res.data;
+    localStorage.setItem('usuario_activo', JSON.stringify(usuario));
+    localStorage.setItem('sesion_activa', JSON.stringify(usuario));
+    return { ok: true, status: res.status, data: usuario };
+  }
+  return res;
+}
+
+export async function obtenerPartidos(filtros = {}) {
+  return api.partidos.listar(filtros);
+}
+
+export async function obtenerPlanilla(partidoId = 1) {
+  const res = await api.partidos.listarJugadores(partidoId);
+  if (!res.ok) return res;
+
+  const todos = res.data ?? [];
+  return {
+    ok: true,
+    status: res.status,
+    data: {
       local: {
         nombre: 'Equipo Local',
         entrenador: '',
-        jugadores: todos.filter((j) => j.equipo === 'local')
+        jugadores: todos.filter((j) => j.equipo === 'local'),
       },
       visita: {
         nombre: 'Equipo Visita',
         entrenador: '',
-        jugadores: todos.filter((j) => j.equipo === 'visita')
-      }
-    };
-
-    return { ok: true, status: 200, data };
-  } catch (e) {
-    return { ok: false, status: 500, error: 'Error 500: Conexión al leer los datos.' };
-  }
+        jugadores: todos.filter((j) => j.equipo === 'visita'),
+      },
+    },
+  };
 }
 
 export async function guardarPlanilla(datosPlanilla) {
-  await esperar(400);
   localStorage.setItem('planilla_partido', JSON.stringify(datosPlanilla));
   return { ok: true, status: 200, data: datosPlanilla };
-}
-
-const USUARIOS_DEFECTO = [
-  { id: 1, usuario: 'Javier_urrutia23', clave: '12345678', nombre: 'Javier Urrutia', rol: 'mc' },
-  { id: 2, usuario: 'Giovanny_Guerra4', clave: 'G1234567', nombre: 'Giovanny Guerra', rol: 'arbitro' },
-  { id: 3, usuario: 'Ethan_Soto8', clave: 'Ethan1234', nombre: 'Ethan Soto', rol: 'cronometrista' }
-];
-
-export async function registrarUsuario(nuevoUsuario) {
-  await esperar(400);
-  const guardados = JSON.parse(localStorage.getItem('usuarios_registrados') || '[]');
-  guardados.push(nuevoUsuario);
-  localStorage.setItem('usuarios_registrados', JSON.stringify(guardados));
-  localStorage.setItem('usuario_activo', JSON.stringify(nuevoUsuario));
-  localStorage.setItem('sesion_activa', JSON.stringify(nuevoUsuario));
-  return { ok: true, status: 201, data: nuevoUsuario };
-}
-
-export async function iniciarSesion(usuarioIngresado, claveIngresada) {
-  await esperar(LATENCIA);
-
-  let base = USUARIOS_DEFECTO;
-  try {
-    const res = await fetch('/mocks/Usuarios.json');
-    if (res.ok) base = await res.json();
-  } catch (e) {}
-
- const registradosApi = JSON.parse(localStorage.getItem('usuarios_registrados') || '[]');
-  const registradosCuenta = JSON.parse(localStorage.getItem('usuario_mundo_arbitraje') || '[]');
-  const todos = [...base, ...registradosApi, ...registradosCuenta];
-
-  const encontrado = todos.find((u) => {
-    const claveGuardada = u.clave || u.password || u.contraseña;
-    return u.usuario === usuarioIngresado && claveGuardada === claveIngresada;
-  });
-
-  if (!encontrado) {
-    return { ok: false, status: 401, error: 'Usuario o contraseña incorrectos.' };
-  }
-
-  const sesion = {
-    usuario: encontrado.usuario,
-    nombre: encontrado.nombre || encontrado.usuario,
-    rol: encontrado.rol || 'oficial'
-  };
-
-  localStorage.setItem('usuario_activo', JSON.stringify(sesion));
-  localStorage.setItem('sesion_activa', JSON.stringify(sesion));
-  return { ok: true, status: 200, data: sesion };
-}
-export async function obtenerPartidos() {
-  await esperar(500);
-
-  try {
-    const res = await fetch('/mocks/Partidos.json');
-    if (!res.ok) {
-      return { ok: false, status: res.status, error: 'No se pudo cargar los partidos' };
-    }
-    const data = await res.json();
-    return { ok: true, status: 200, data };
-  } catch (e) {
-    return { ok: false, status: 500, error: 'Error al leer los datos' };
-  }
 }
