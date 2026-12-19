@@ -63,16 +63,6 @@ export async function listar(req, res) {
       totalIncidencias: incidenciasPorPartido[p.id] ?? 0,
     }));
   
-    res.json({
-    data,
-    paginacion: {
-      total: count,
-      pagina,
-      limite,
-      totalPaginas: Math.ceil(count / limite),
-    },
-  });
-  
   res.json({
     data: rows.map(partidoJSON),
     paginacion: {
