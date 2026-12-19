@@ -60,16 +60,16 @@ const componentePlanilla = () => ({
   },
 
   agregarJugador(bando) {
-    this[bando].jugadores.push({
-      id: Date.now(),
-      equipo: bando,
-      numero: '',
-      nombre: '',
-      capitan: false,
-      titular: false,
-      habilitado: true
-    });
-  },
+  this[bando].jugadores.push({
+    id: 'tmp-' + Date.now(),
+    equipo: bando,
+    numero: '',
+    nombre: '',
+    capitan: false,
+    titular: false,
+    habilitado: true,
+  });
+},
 
   seleccionarCapitan(bando,id){
     this[bando].jugadores.forEach((j) => {
@@ -83,12 +83,15 @@ const componentePlanilla = () => ({
     }
   },
 
-  async iniciarPartido() {
-    this.guardando = true;
-    await guardarPlanilla({ local: this.local, visita: this.visita });
-    this.guardando = false;
-    window.location.href = './Iniciar_partido.html';
-  }
+
+async iniciarPartido() {
+  this.guardando = true;
+  const params = new URLSearchParams(window.location.search);
+  const partidoId = params.get('id') || 1;
+  await guardarPlanilla({ local: this.local, visita: this.visita }, partidoId);
+  this.guardando = false;
+  window.location.href = `./Iniciar_partido.html?id=${partidoId}`;
+}
 });
 
 if (window.Alpine) {

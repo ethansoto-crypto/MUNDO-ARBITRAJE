@@ -60,7 +60,10 @@ const componenteTablero = () => ({
 
   async init() {
     try {
-      const res = await obtenerPlanilla(false);
+      const params = new URLSearchParams(window.location.search);
+      const partidoId = params.get('id') || 1;
+      const res = await obtenerPlanilla(partidoId);
+
       if (res.ok && res.data) {
         const { local, visita } = res.data;
 

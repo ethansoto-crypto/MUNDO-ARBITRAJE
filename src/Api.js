@@ -67,6 +67,11 @@ export const api = {
     inscribirJugador: (id, jugadorId) => pedir('POST', `/partidos/${id}/jugadores`, { jugadorId }),
     quitarJugador: (id, jugadorId) => pedir('DELETE', `/partidos/${id}/jugadores/${jugadorId}`),
   },
+  jugadores: {
+  listar: () => pedir('GET', '/jugadores'),
+  crear: (datos) => pedir('POST', '/jugadores', datos),
+  },
+
 };
 
 export async function registrarUsuario(nuevoUsuario) {
@@ -104,9 +109,9 @@ export async function iniciarSesion(usuarioIngresado, claveIngresada) {
 export async function obtenerPartidos(filtros = {}) {
   return api.partidos.listar(filtros);
 }
-
 export async function obtenerPlanilla(partidoId = 1) {
-  const res = await api.partidos.listarJugadores(partidoId);
+  const idValido = partidoId && partidoId !== 'false' ? partidoId : 1;
+  const res = await api.partidos.listarJugadores(idValido);
   if (!res.ok) return res;
 
   const todos = res.data ?? [];
@@ -128,7 +133,36 @@ export async function obtenerPlanilla(partidoId = 1) {
   };
 }
 
-export async function guardarPlanilla(datosPlanilla) {
-  localStorage.setItem('planilla_partido', JSON.stringify(datosPlanilla));
+export async function guardarPlanilla(datosPlanilla, partidoId = 1) {
+  const idValido = partidoId && partidoId !== 'false' ? partidoId : 1;
+  const todos = [
+    ...(datosPlanilla?.local?.jugadores ?? []),
+    ...(datosPlanilla?.visita?.jugadores ?? []),
+  ];
+
+  for (const jugador of todos) {
+    if (!jugador?.nombre?.trim() || !String(jugador?.numero ?? '').trim()) continue;
+
+    let jugadorId = jugador.id;
+
+    // Si es un jugador nuevo (id temporal), créalo primero en SQLite
+    if (!jugadorId || String(jugadorId).startsWith('tmp-')) {
+      const creado = await api.jugadores.crear({
+        nombre: jugador.nombre,
+        numero: jugador.numero,
+        equipo: jugador.equipo,
+        titular: Boolean(jugador.titular),
+        habilitado: jugador.habilitado !== false,
+      });
+      if (creado.ok && creado.data?.id) {
+        jugadorId = creado.data.id;
+      }
+    }
+
+    if (jugadorId && !String(jugadorId).startsWith('tmp-')) {
+      await api.partidos.inscribirJugador(idValido, jugadorId);
+    }
+  }
+
   return { ok: true, status: 200, data: datosPlanilla };
 }

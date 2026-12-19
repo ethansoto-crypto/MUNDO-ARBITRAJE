@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import bcrypt from 'bcryptjs';
 import { db } from '../src/db.js';
-import {Usuario, Partido, Jugador} from '../src/modelos/index.js';
+import { Usuario, Partido, Jugador } from '../src/modelos/index.js';
 
 const CARPETA_MOCKS = resolve(import.meta.dirname, '..', '..', 'public', 'mocks');
 
@@ -23,9 +23,14 @@ const usuariosConHash = await Promise.all(
     passwordHash: await bcrypt.hash(clave, 10),
   })),
 );
+
 await Usuario.bulkCreate(usuariosConHash);
-await Jugador.bulkCreate(jugadores);
-await Partido.bulkCreate(partidos);
+const jugadoresCreados = await Jugador.bulkCreate(jugadores);
+const partidosCreados = await Partido.bulkCreate(partidos);
+
+if (partidosCreados.length > 0 && jugadoresCreados.length > 0) {
+  await partidosCreados[0].addJugadores(jugadoresCreados);
+}
 
 console.table({
   usuarios: await Usuario.count(),
