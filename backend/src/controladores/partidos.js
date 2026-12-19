@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { Partido, Usuario, Jugador } from '../modelos/index.js';
+import { Partido, Usuario, Jugador,Incidencia } from '../modelos/index.js';
 import { partidoJSON } from '../utils/serializar.js';
 
 const INCLUIR_RELACIONES = [
@@ -48,7 +48,31 @@ export async function listar(req, res) {
     offset: (pagina - 1) * limite,
     distinct: true,
   });
+  const ids = rows.map((p) => p.id);
 
+  const conteoIncidencias = ids.length
+  ? await Incidencia.count({where: {partidoId: ids},group:['partidoId'] })
+  :[];
+
+  const incidenciasPorPartido = Object.fromEntries(
+    conteoIncidencias.map((c) => [c.partidoId, c.count])
+  );
+    
+  const data = rows.map((p) => ({
+      ...partidoJSON(p),
+      totalIncidencias: incidenciasPorPartido[p.id] ?? 0,
+    }));
+  
+    res.json({
+    data,
+    paginacion: {
+      total: count,
+      pagina,
+      limite,
+      totalPaginas: Math.ceil(count / limite),
+    },
+  });
+  
   res.json({
     data: rows.map(partidoJSON),
     paginacion: {
@@ -106,5 +130,59 @@ export async function actualizar(req, res) {
 
 export async function eliminar(req, res) {
   const partido = req.recurso;
+  await partido.destroy();
   res.status(204).send();
+}
+
+export async function listarJugadores(req, res) {
+  const partido = await Partido.findByPk(req.params.id);
+  if (!partido) {
+    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
+  }
+
+  const jugadores = await partido.getJugadores({ joinTableAttributes: [] });
+  return res.json({ data: jugadores });
+}
+
+export async function inscribirJugador(req, res) {
+  const partido = await Partido.findByPk(req.params.id);
+  if (!partido) {
+    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
+  }
+
+  if (partido.autorId !== req.usuario.id && req.usuario.rol !== 'admin') {
+    return res.status(403).json({ error: 'No tienes permiso para modificar los jugadores de este partido.' });
+  }
+
+  const { jugadorId } = req.body ?? {};
+  const jugador = await Jugador.findByPk(jugadorId);
+  if (!jugador) {
+    return res.status(404).json({ error: 'Este jugador no existe.' });
+  }
+
+  if (await partido.hasJugador(jugador)) {
+    return res.status(409).json({ error: `${jugador.nombre} ya está inscrito en este partido.` });
+  }
+
+  await partido.addJugador(jugador); 
+  return res.status(201).json({ data: jugador });
+}
+
+export async function quitarJugador(req, res) {
+  const partido = await Partido.findByPk(req.params.id);
+  if (!partido) {
+    return res.status(404).json({ error: 'El partido no existe o fue eliminado.' });
+  }
+
+  if (partido.autorId !== req.usuario.id && req.usuario.rol !== 'admin') {
+    return res.status(403).json({ error: 'No tienes permiso para quitar jugadores de este partido.' });
+  }
+
+  const jugador = await Jugador.findByPk(req.params.jugadorId);
+  if (!jugador) {
+    return res.status(404).json({ error: 'Este jugador no existe.' });
+  }
+
+  await partido.removeJugador(jugador); 
+  return res.status(204).end();
 }

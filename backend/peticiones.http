@@ -36,3 +36,57 @@ GET {{api}}/auth/yo
 ### Token inventado -> 401
 GET {{api}}/auth/yo
 Authorization: Bearer token_falso_123.abc.xyz
+
+### --- PRUEBAS PASO 5.3 (Permisos y muchos a muchos) ---
+
+### Registro de un segundo usuario (para probar el 403)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Pedro Mesa", "usuario": "pedro_mesa", "password": "password123" }
+
+### Login del segundo usuario
+# @name login2
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "usuario": "pedro_mesa", "password": "password123" }
+
+### Listar jugadores de un partido -> 200
+GET {{api}}/partidos/1/jugadores
+
+### Usuario 2 intenta editar un partido ajeno -> 403
+PUT {{api}}/partidos/1
+Authorization: Bearer {{login2.response.body.data.token}}
+Content-Type: application/json
+
+{ "equipoLocal": "Intento no autorizado" }
+
+### Usuario 2 intenta inscribir un jugador en un partido ajeno -> 403
+POST {{api}}/partidos/1/jugadores
+Authorization: Bearer {{login2.response.body.data.token}}
+Content-Type: application/json
+
+{ "jugadorId": 1 }
+
+### Usuario 2 intenta borrar un partido que no existe -> 404
+DELETE {{api}}/partidos/9999
+Authorization: Bearer {{login2.response.body.data.token}}
+
+### Usuario 1 (dueño del partido) inscribe un jugador -> 201
+POST {{api}}/partidos/1/jugadores
+Authorization: Bearer {{login.response.body.data.token}}
+Content-Type: application/json
+
+{ "jugadorId": 1 }
+
+### Usuario 1 intenta inscribir el mismo jugador otra vez -> 409
+POST {{api}}/partidos/1/jugadores
+Authorization: Bearer {{login.response.body.data.token}}
+Content-Type: application/json
+
+{ "jugadorId": 1 }
+
+### Usuario 1 quita el jugador del partido -> 204
+DELETE {{api}}/partidos/1/jugadores/1
+Authorization: Bearer {{login.response.body.data.token}}

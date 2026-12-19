@@ -11,6 +11,9 @@ export const rutasPartidos = Router();
 
 rutasPartidos.get('/:id/incidencias', incidencias.listarDePartido);
 rutasPartidos.post('/:id/incidencias', autenticar, incidencias.crear);
+rutasPartidos.get('/:id/jugadores', partidos.listarJugadores);
+rutasPartidos.post('/:id/jugadores', autenticar, soloAutorDelPartido, partidos.inscribirJugador);
+rutasPartidos.delete('/:id/jugadores/:jugadorId', autenticar, soloAutorDelPartido, partidos.quitarJugador);
 rutasPartidos.get('/', autenticarOpcional, partidos.listar);
 rutasPartidos.get('/:id', autenticarOpcional, partidos.obtener);
 rutasPartidos.post('/', autenticar, partidos.crear);
